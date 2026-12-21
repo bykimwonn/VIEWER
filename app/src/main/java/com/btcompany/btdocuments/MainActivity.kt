@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import com.btcompany.btdocuments.data.files.OpenRequest
+import com.btcompany.btdocuments.ui.BtDocumentsApp
 
 /**
  * Single-activity host. ACTION_VIEW intents (system "Open with…") are converted

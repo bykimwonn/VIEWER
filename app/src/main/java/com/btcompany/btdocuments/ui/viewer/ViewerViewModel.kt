@@ -14,8 +14,8 @@ import com.btcompany.btdocuments.domain.loader.DocumentLoader
 import com.btcompany.btdocuments.domain.model.Block
 import com.btcompany.btdocuments.domain.model.DocFormat
 import com.btcompany.btdocuments.domain.model.LoadedDocument
+import com.btcompany.btdocuments.domain.model.SearchHit
 import com.btcompany.btdocuments.domain.parser.CsvParser
-import com.btcompany.btdocuments.domain.parser.SearchHit
 import com.btcompany.btdocuments.domain.parser.TextBlockBuilder
 import com.btcompany.btdocuments.domain.router.DocumentRouter
 import com.btcompany.btdocuments.util.TitleResolver

@@ -6,6 +6,7 @@ import android.util.Xml
 import com.btcompany.btdocuments.domain.model.Block
 import com.btcompany.btdocuments.domain.model.Span
 import com.btcompany.btdocuments.util.StreamUtil
+import com.btcompany.btdocuments.util.StreamUtil.readEntry
 import org.xmlpull.v1.XmlPullParser
 import java.io.ByteArrayInputStream
 
