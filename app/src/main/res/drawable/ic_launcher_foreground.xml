@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BT monogram: geometric "BT" letterforms inside the adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,30h9v48h-9z M35,30h22v9h-22z M48,39h9v10h-9z M35,49h22v9h-22z M48,58h9v11h-9z M35,69h22v9h-22z M63,30h22v9h-22z M70,39h8v39h-8z" />
+</vector>

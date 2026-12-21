@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BT Documents</string>
+    <string name="app_company">BT Company</string>
+    <string name="app_author">Bongani Tshuma</string>
+    <string name="app_tagline">Ultra-light document viewer &amp; book reader</string>
+    <string name="about_privacy">Zero ads · Zero trackers · No internet permission · Works fully offline</string>
+    <string name="tab_files">Files</string>
+    <string name="tab_reading">Reading</string>
+    <string name="tab_settings">Settings</string>
+    <string name="open_with_hint">Open PDF, Word, Excel, PowerPoint, EPUB, CSV and text files from any app via “Open with…”. </string>
+</resources>

@@ -1,0 +1,70 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/**'
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Ensure Android platform 35 + build-tools
+        run: |
+          yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" >/dev/null || true
+          sdkmanager --list_installed | grep -E "platforms;android-35|build-tools;35" || true
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Sign APK
+        run: |
+          KEYSTORE="$RUNNER_TEMP/bt-docs.keystore"
+          keytool -genkeypair -keystore "$KEYSTORE" -alias btdocs \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass btdocs123 -keypass btdocs123 \
+            -dname "CN=BT Documents, O=BT Company, C=ZW"
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$KEYSTORE" \
+            --ks-pass pass:btdocs123 --key-pass pass:btdocs123 \
+            --out BT-Documents-v1.0.0.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs BT-Documents-v1.0.0.apk
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BT-Documents-release
+          path: BT-Documents-v1.0.0.apk
+          if-no-files-found: error
+
+      - name: Publish installable APK to Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || \
+            gh release create latest \
+              --title "BT Documents — installable builds" \
+              --notes "Auto-built, signed APK of **BT Documents** (by Bongani Tshuma · BT Company). Download the .apk and install on Android (allow installs from your browser when prompted)."
+          gh release upload latest BT-Documents-v1.0.0.apk --clobber
