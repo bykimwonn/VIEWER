@@ -57,7 +57,7 @@ class ReadingProgressRepository(private val context: Context) {
     }
 
     suspend fun get(uri: String): ReadingEntry? {
-        val raw = context.progressStore.first()[Keys.ENTRIES] ?: return null
+        val raw = context.progressStore.data.first()[Keys.ENTRIES] ?: return null
         return runCatching { json.decodeFromString<Map<String, ReadingEntry>>(raw)[uri] }.getOrNull()
     }
 
