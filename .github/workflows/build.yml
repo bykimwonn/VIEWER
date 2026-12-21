@@ -35,7 +35,17 @@ jobs:
           sdkmanager --list_installed | grep -E "platforms;android-35|build-tools;35" || true
 
       - name: Build release APK
-        run: ./gradlew assembleRelease --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --stacktrace 2>&1 | tee build.log
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
 
       - name: Sign APK
         run: |
