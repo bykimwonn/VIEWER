@@ -47,9 +47,26 @@ jobs:
           path: build.log
           if-no-files-found: ignore
 
+      - name: Expose diagnostics on failure
+        if: failure()
+        run: |
+          if [ -f build.log ]; then
+            grep -E "^e: |error:|What went wrong|Caused by:|FAILURE:|> Task .* FAILED" build.log \
+              | head -40 | sed 's/^/::error::/' || true
+            tail -n 30 build.log | sed 's/^/::error::LOG_TAIL: /' || true
+            git config user.name "ci-logs"
+            git config user.email "ci-logs@users.noreply.github.com"
+            mkdir -p ci-logs && cp build.log "ci-logs/build-${{ github.run_id }}.log"
+            git checkout -B ci-logs
+            git add -f ci-logs
+            git commit -q -m "ci: build log for run ${{ github.run_id }}"
+            git push -f origin ci-logs
+          fi
+
       - name: Sign APK
         run: |
-          KEYSTORE="$RUNNER_TEMP/bt-docs.keystore"
+          set -o pipefail
+          { KEYSTORE="$RUNNER_TEMP/bt-docs.keystore"
           keytool -genkeypair -keystore "$KEYSTORE" -alias btdocs \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass btdocs123 -keypass btdocs123 \
@@ -61,6 +78,7 @@ jobs:
             --ks-pass pass:btdocs123 --key-pass pass:btdocs123 \
             --out BT-Documents-v1.0.0.apk "$RUNNER_TEMP/aligned.apk"
           "$BT/apksigner" verify --print-certs BT-Documents-v1.0.0.apk
+          } 2>&1 | tee -a build.log
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
